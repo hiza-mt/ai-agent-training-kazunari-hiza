@@ -13,7 +13,8 @@ def build_parser() -> argparse.ArgumentParser:
     原則として受講者はこの関数を編集せず、要件変更がある場合のみ調整します。
     """
     p = argparse.ArgumentParser(prog="day01")
-    p.add_argument("--name", required=True)
+    p.add_argument("--name", required=False, default="")
+    # p.add_argument("--name", required=True)
     p.add_argument("--repeat", type=int, default=1)
     p.add_argument("--format", choices=["text", "json"], default="text")
     return p
@@ -24,7 +25,7 @@ def _validate_args(args: argparse.Namespace) -> None:
     if not args.name:
         raise ValueError("--name is required")
     if not (1 <= args.repeat <= 10):
-        raise ValueError("--repeat must be between 1 and 10")
+        raise ValueError("--repeat must be between 1 and 10.")
 
 
 def run(name: str, repeat: int, fmt: str) -> str:
