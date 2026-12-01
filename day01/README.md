@@ -152,11 +152,44 @@ ERROR --name is required
   →プロジェクトごとにPythonの実行環境やライブラリを分離して管理する仕組み
   
 - 依存管理（requirements/pyprojectの考え方）
+　→.venv	ライブラリをインストールする専用環境
+　　requirements.txt	必要なライブラリの一覧
+　　pyproject.toml	プロジェクト全体の設定・依存関係 
 
 - CLIの引数処理（例：argparse等）
-
+　→argparseはCLIの引き数処理を行うもの。
 
 - ログ（INFO/ERRORの使い分け）
-
+　→INFOは「何が正常に行われたか」、ERRORは「何が失敗したか」を後から確認するための記録　
 
 - GitHub：ブランチ作成→PR→修正push
+  →
+# 開発作業の基本フロー
+
+| No. | 作業内容 | 作業場所 |
+|---|---|---|
+| 1 | リポジトリを確認する | GitHub |
+| 2 | 最新のコードを取得する（`git pull`） | VS Codeのターミナル |
+| 3 | 作業ブランチを作成する（`git switch -c`） | VS Codeのターミナル |
+| 4 | プログラムを編集する | VS Code |
+| 5 | プログラムを実行・テストする | VS Codeのターミナル |
+| 6 | 変更したファイルを登録する（`git add`） | VS Codeのターミナル |
+| 7 | 変更を確定する（`git commit`） | VS Codeのターミナル |
+| 8 | ブランチをGitHubにアップロードする（`git push`） | VS Codeのターミナル |
+| 9 | Pull Request（PR）を作成する | GitHub |
+| 10 | 内容を確認してマージする | GitHub |
+| 11 | 最新のmainブランチを取得する | VS Codeのターミナル |
+
+## 作業場所の使い分け
+
+- **VS Code**：プログラムを書く・修正する場所
+- **VS Codeのターミナル**：Gitコマンドを実行する場所
+- **GitHub**：コードを共有し、PRの確認・マージを行う場所
+
+## 基本的な考え方
+
+**VS Codeで開発し、ターミナルでGit操作し、GitHubでレビュー・マージする。**
+
+
+
+  
