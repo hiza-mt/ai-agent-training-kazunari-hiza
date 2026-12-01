@@ -102,6 +102,28 @@ Hello, Taro
 - 追加で確認した入力例：
 - 発生したエラーと対処：
 
+【入力と結果】
+
+**■入力**
+
+(.venv) PS C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza> python day01/app.py --name "Taro" --repeat 11                                                                                        
+
+**■結果**
+
+ERROR --repeat must be between 1 and 10.
+--repeat must be between 1 and 10.
+
+**■入力**
+
+(.venv) PS C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza> python day01/app.py              
+
+**■結果**
+
+ERROR --name is required
+--name is required
+(.venv) PS C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza> 
+
+
 ## 提出物
 
 - `day01/app.py`
@@ -110,16 +132,31 @@ Hello, Taro
 ## セルフレビュー
 
 - 正常系：`--name Taro` で期待どおりに表示される
+  →OK
+
 - 異常系：`--name` 未指定でエラーになり、メッセージが分かりやすい
+  →OK
+
 - 境界：`--name` に長い文字列や記号を入れても壊れない
+  →OK
+
 - 再実行：同じ入力で複数回実行しても安定して同じ結果になる
+  →OK
+
 
 ## リサーチメモ（任意）
 
 調べたURLや、理解した要点をメモしてください。
 
 - Python仮想環境（venv等）
+  →プロジェクトごとにPythonの実行環境やライブラリを分離して管理する仕組み
+  
 - 依存管理（requirements/pyprojectの考え方）
+
 - CLIの引数処理（例：argparse等）
+
+
 - ログ（INFO/ERRORの使い分け）
+
+
 - GitHub：ブランチ作成→PR→修正push
