@@ -1,12 +1,17 @@
 from __future__ import annotations
-
+import json
 import argparse
 import logging
 import os
 import sys
 from typing import List, Optional
 
+import boto3
+from botocore.config import Config
+
 from dotenv import load_dotenv
+
+from botocore.exceptions import ClientError, ReadTimeoutError
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -42,23 +47,96 @@ def invoke_bedrock(
     max_tokens: int,
     timeout_sec: int,
 ) -> str:
-    """Bedrockを呼び出して回答本文（文字列）を返します。
 
-    この関数を実装すると、`python -m day02.app ...` が動くようになります。
+    config = Config(
+        connect_timeout=timeout_sec,
+        read_timeout=timeout_sec,
+    )
 
-    実装ガイド：
-    - boto3のBedrock Runtimeクライアントを作る（リージョンは `region` を使う）
-    - `model_id` で指定されたモデルを呼び出す
-    - `temperature` / `max_tokens` をリクエストに反映する
-    - `timeout_sec` はHTTPクライアント設定やタイムアウト制御に反映する
-    - 返すのは「回答本文のみ」（前後に装飾文を混ぜない）
+    client = boto3.client(
+        "bedrock-runtime",
+        region_name=region,
+        config=config,
+    )
 
-    エラー時：
-    - 認証/権限/ネットワーク/タイムアウトなどは例外として投げてOK
-     （main側で終了コード=1にしてstderrへ出ます）
-    """
-    # TODO(TRAINEE): Implement Bedrock invocation and return the assistant text only.
-    raise NotImplementedError("Implement Bedrock invocation")
+    request_body = {
+        "anthropic_version": "bedrock-2023-05-31",
+        "max_tokens": max_tokens,
+        "temperature": temperature,
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": prompt,
+                    }
+                ],
+            }
+        ],
+    }
+
+
+
+    try:
+        response = client.invoke_model(
+            modelId=model_id,
+            body=json.dumps(request_body),
+            contentType="application/json",
+            accept="application/json",
+        )
+
+    except ReadTimeoutError as e:
+        raise RuntimeError(
+            f"Bedrockへのリクエストがタイムアウトしました。"
+            f" timeout-sec={timeout_sec}。時間を延ばして再実行してください。"
+        ) from e
+
+
+    except ClientError as e:
+        error_code = e.response["Error"]["Code"]
+        error_message = e.response["Error"]["Message"]
+
+        if error_code in [
+            "UnrecognizedClientException",
+            "InvalidClientTokenId",
+            "ExpiredTokenException",
+        ]:
+            message = "AWSの認証情報が無効または期限切れです。アクセスキーを確認してください。"
+
+        elif error_code in [
+            "AccessDeniedException",
+            "UnauthorizedOperation",
+        ]:
+            message = "AWSのアクセス権限が不足しています。BedrockのInvokeModel権限を確認してください。"
+
+        else:
+            message = f"Bedrock API error: {error_code}"
+
+        raise RuntimeError(
+         f"{message} 詳細: {error_message}"
+       ) from e
+
+
+
+
+
+
+
+    response_body = json.loads(response["body"].read())
+
+
+    answer = "\n".join(
+        block["text"]
+        for block in response_body.get("content", [])
+        if block.get("type") == "text"
+    )
+
+    if not answer:
+        raise RuntimeError("Bedrock returned no text content")
+
+    return answer
+
 
 
 def main(argv: List[str] | None = None) -> int:
