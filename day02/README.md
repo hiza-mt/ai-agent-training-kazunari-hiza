@@ -144,3 +144,87 @@ python -m day02.app --prompt "短い俳句を作ってください" --temperatur
 - Bedrockのモデル呼び出し方法（boto3等）
 - 利用する認証方式（研修の指示に従う）
 - タイムアウト/リトライの考え方
+
+
+
+boto3、 python-dotenvをインストールする。
+python -m pip install boto3
+python -m pip install python-dotenv
+
+boto3：PythonからAWS Bedrockを呼び出すためのライブラリ
+python-dotenv：.env ファイルに記載した設定値を、Pythonから環境変数として読み込むためのライブラリ
+
+
+VSCODEで以下がポップアップ表示された。
+環境ファイルは構成されていますが、ターミナル環境への取り込みは無効になっています。ターミナルで .env ファイルの環境変数を使用するには、"python.terminal.useEnvFile" を有効にしてください。
+→チャッピーの回答
+今回のDay02では、.env の設定値をPythonプログラムから読み込むため、必ずしもこの設定を有効にする必要はありません。
+
+
+AWSの認証情報についてチャッピーとやりとりしていたが、以下の研修テキストにも記載があった。
+https://github.com/hiza-mt/ai-agent-training-kazunari-hiza/blob/main/training-requirements.md
+
+
+aws configure --profile trainingを実行しようとしたが、AWS　CLIがインストールされてなかったのでインストールした。
+
+認証に失敗した。アクセスキーが間違っているらしい。ユーザIDではないみたい。
+運営で作成という記載があるがチャット内に以下の記載を確認。
+「作成したIAMユーザーにて、アクセスキーは作成できますので、
+　各自で作成していただくようにお願いいたします。」
+
+AWSにログインしてアクセスキーを作成した。
+
+研修テキストに記載されているClaude 3.5 Sonnetが一覧にない。
+チャッピーお勧めclaude-sonnet-4-6を使うこととした。
+
+
+
+あとはチャッピーに言われるがままにプログラムを修正。
+
+
+■実行結果
+◇正常系の入力
+python -m day02.app --prompt "AWS Bedrockとは何ですか？"
+◇正常系の結果
+INFO region=ap-northeast-1 model-id=jp.anthropic.claude-sonnet-4-6 temperature=0.2 max-tokens=512 timeout-sec=30
+INFO Found credentials in shared credentials file: ~/.aws/credentials
+# AWS Bedrockとは
+
+**AWS Bedrock**（Amazon Bedrock）は、AWSが提供する**フルマネージド型の生成AIサービス**です。
+以下省略
+
+
+■実行結果(認証エラー)
+◇入力
+(.venv) PS C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza> python -m day02.app --prompt "AWS Bedrockとは何ですか？50文字以内で回答して。"
+
+◇結果
+INFO region=ap-northeast-1 model-id=jp.anthropic.claude-sonnet-4-6 temperature=0.2 max-tokens=512 timeout-sec=30
+INFO Found credentials in environment variables.
+ERROR AWSの認証情報が無効または期限切れです。アクセスキーを確認してください。 詳細: The security token included in the request is invalid.
+AWSの認証情報が無効または期限切れです。アクセスキーを確認してください。 詳細: The security token included in the request is invalid.
+
+
+■実行結果(権限不足)
+◇入力
+(.venv) PS C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza> python -m day02.app --prompt "AWS Bedrockとは何ですか？50文字以内で回答して。"
+
+◇結果
+INFO region=ap-northeast-1 model-id=jp.anthropic.claude-sonnet-4-6 temperature=0.2 max-tokens=512 timeout-sec=30
+INFO Found credentials in shared credentials file: ~/.aws/credentials
+ERROR AWSのアクセス権限が不足しています。BedrockのInvokeModel権限を確認してください。 詳細: User is not authorized to perform bedrock:InvokeModel
+AWSのアクセス権限が不足しています。BedrockのInvokeModel権限を確認してください。 詳細: User is not authorized to perform bedrock:InvokeModel
+
+
+
+
+■実行結果(タイムアウトエラー)
+◇入力
+(.venv) PS C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza> python -m day02.app --prompt "AWS Bedrockとは何ですか？50文字以内で回答して。"
+
+◇結果
+INFO region=ap-northeast-1 model-id=jp.anthropic.claude-sonnet-4-6 temperature=0.2 max-tokens=512 timeout-sec=30
+INFO Found credentials in shared credentials file: ~/.aws/credentials
+ERROR Bedrockへのリクエストがタイムアウトしました。 timeout-sec=30。時間を延ばして再実行してください。
+Bedrockへのリクエストがタイムアウトしました。 timeout-sec=30。時間を延ばして再実行してください。
+(.venv) PS C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza> 
