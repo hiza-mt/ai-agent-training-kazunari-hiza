@@ -6,6 +6,8 @@ import logging
 import sys
 from typing import Any, Dict, List
 
+from day02.app import invoke_bedrock
+
 
 def build_parser() -> argparse.ArgumentParser:
     """Day03のCLI引数を定義します（要件文とリトライ回数）。"""
@@ -24,34 +26,76 @@ def _validate_args(args: argparse.Namespace) -> None:
 
 
 def generate_json(requirements: str) -> str:
-    """要件文字列から、JSON文字列（本文のみ）を生成して返します。
+    """要件文字列からJSON文字列を生成して返します。"""
 
-    この関数を実装すると、`python -m day03.app --requirements ...` が動くようになります。
+    prompt = f"""
+あなたは優秀なプロジェクトマネージャーです。
+以下の要件を分析し、実装タスクをJSON形式で作成してください。
 
-    実装ガイド：
-    - LLMに「JSONだけを返す」ように強く指示する
-    - `title` / `tasks` / `risks` を必ず含める
-    - `tasks` は配列で、各要素に `id` / `description` / `acceptance_criteria` を含める
-    - 返す文字列は JSON として `json.loads()` できる必要がある
+【要件】
+{requirements}
 
-    注意：
-    - 余計な前置き/後置きの文章を混ぜない
-    - 壊れやすいので、プロンプトは短く・形式を固定する
-    """
-    # TODO(TRAINEE): Generate a JSON string that passes validate_json().
-    raise NotImplementedError("Implement JSON generation")
+【出力ルール】
+- JSONのみを出力すること
+- Markdownのコードブロック（```json）で囲まないこと
+- 前置きや説明文は不要
+- 必ず以下のキーを含めること
+
+【JSON仕様】
+{{
+  "title": "依頼の要約タイトル",
+  "tasks": [
+    {{
+      "id": 1,
+      "description": "作業内容",
+      "acceptance_criteria": "完了条件"
+    }}
+  ],
+  "risks": [
+    "想定リスク"
+  ]
+}}
+"""
+
+    result = invoke_bedrock(
+        prompt=prompt,
+        region="ap-northeast-1",
+        model_id="jp.anthropic.claude-sonnet-4-6",
+        temperature=0.2,
+        max_tokens=2048,
+        timeout_sec=30,
+    )
+
+
+    return result
 
 
 def validate_json(text: str) -> Dict[str, Any]:
     """生成結果のJSONを検証します（必須キーと型）。"""
+
     obj = json.loads(text)
-    for key in ("title", "tasks", "risks"):
-        if key not in obj:
-            raise ValueError(f"missing key: {key}")
+
+    if not isinstance(obj, dict):
+        raise ValueError("JSON must be an object")
+
+    if not isinstance(obj.get("title"), str) or not obj["title"].strip():
+        raise ValueError("title must be a non-empty string")
+
     if not isinstance(obj.get("tasks"), list):
         raise ValueError("tasks must be a list")
-    return obj
 
+    if not isinstance(obj.get("risks"), list):
+        raise ValueError("risks must be a list")
+
+    for task in obj["tasks"]:
+        if not isinstance(task, dict):
+            raise ValueError("each task must be an object")
+
+        for key in ("id", "description", "acceptance_criteria"):
+            if key not in task:
+                raise ValueError(f"missing task key: {key}")
+
+    return obj
 
 def main(argv: List[str] | None = None) -> int:
     """CLIのエントリポイントです。
