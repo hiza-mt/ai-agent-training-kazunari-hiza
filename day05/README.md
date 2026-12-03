@@ -20,6 +20,15 @@
 - URL：
 - ライセンス：
 
+→
+データ名：IPA「安全なウェブサイトの運用管理に向けての20ヶ条」
+URL：https://www.ipa.go.jp/security/vuln/websecurity/sitecheck.html
+
+ライセンス・利用条件：
+　IPAの公開資料を参考に、学習用の文章を独自に作成
+　原文の転載は行っていない
+　参考資料の著作権は原則としてIPAに帰属するため、原文を引用・転載する場合はIPAの利用条件に従い、出典を明記する
+
 ## 機能要件
 
 コマンド
@@ -31,6 +40,17 @@
 - `day05/data/` 配下に、取り込むドキュメントを配置する
   - 形式はテキスト（`.txt`）でOK
   - 公開データから取得した本文を貼り付けてもよい
+
+  →day05/data/security_basics.txt
+
+　IPAの公開資料を参考に、以下の内容を独自に要約して作成した。
+　　脆弱性とは
+　　脆弱性への対応
+　　情報漏えい対策
+　　セキュリティ対策の基本
+
+
+実装内容
 
 必須オプション
 
@@ -129,3 +149,47 @@ Sources:
 - RAGの基本（分割、埋め込み、検索、プロンプトへの注入）
 - 出典/ライセンスの確認方法
 - 検索ヒットなし時の設計
+
+
+
+
+
+■実行結果
+
+(.venv) PS C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza> python -m day05.app --question "脆弱性とは何ですか？"
+INFO Loaded 1 documents
+Answer: # 情報セキュリティの基礎知識
+
+## 脆弱性とは
+
+脆弱性とは、ソフトウェアやシステムに存在するセキュリティ上の弱点である。攻撃者に悪用されると、不正アクセスや情報漏えいなどの被害につながる可能性がある。
+
+## 脆弱性への対応
+
+脆弱性が発見された場合、影響範囲や深刻度を確認し、修正プログラムやアップデートを適用することが重要である。また、対応が完了するまでの間は、アクセス制限などの暫定対策を検討する。
+
+## 情報漏えい対策
+
+情報漏えいを防ぐためには、重要な情報を適切に管理し、アクセス権限を必要最小限にすることが重要である。また、設定ファイルや個人情報など、公開すべきでないファイルをインターネット上に公開しないようにする。
+
+## セキュリティ対策の基本
+
+OSやソフトウェアを最新の状態に保つこと、不要なサービスを停止すること、重要な情報へのアクセスを適切に制御することが基本的な対策となる。
+Sources:
+- security_basics.txt (excerpt: "# 情報セキュリティの基礎知識  ## 脆弱性とは  脆弱性とは、ソフトウェアやシステムに存在するセキュリティ上の弱点である。攻撃者に悪用されると、不正アクセスや情報漏えいなどの被害につながる可能性がある。  ## 脆弱性への対応  脆弱性が発見された場合、影響範囲や深刻度を確認し、修正プログラムや")
+(.venv) PS C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza> python -m day05.app --question "今日の天気はどうですか？"
+INFO Loaded 1 documents
+Answer: 関連する情報は見つかりませんでした。
+Sources:
+- (none)
+(.venv) PS C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza> python -m day05.app
+usage: day05 [-h] --question QUESTION
+day05: error: the following arguments are required: --question
+(.venv) PS C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza> $LASTEXITCODE
+2
+
+
+
+
+
+

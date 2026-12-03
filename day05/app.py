@@ -4,7 +4,7 @@ import argparse
 import logging
 import sys
 from typing import List
-
+from pathlib import Path
 
 def build_parser() -> argparse.ArgumentParser:
     """Day05のCLI引数を定義します（質問文）。"""
@@ -35,8 +35,63 @@ def answer_with_rag(question: str) -> str:
     - 最初は単純なキーワード検索でもOK（高品質でなくてよい）
     - ヒットがない場合の挙動を必ず実装する
     """
-    # TODO(TRAINEE): Implement retrieval from day05/data and return Answer/Sources formatted text.
-    raise NotImplementedError("Implement RAG")
+
+    data_dir = Path(__file__).parent / "data"
+    files = sorted(data_dir.glob("*.txt"))
+
+    documents = []
+    for file_path in files:
+        content = file_path.read_text(encoding="utf-8")
+        documents.append({
+            "source": file_path.name,
+            "content": content,
+        })
+
+    logging.info("Loaded %d documents", len(documents))
+
+
+    keywords = [
+        word for word in [
+            "脆弱性",
+            "情報漏えい",
+            "アクセス権限",
+            "セキュリティ",
+            "アップデート",
+            "修正プログラム",
+            "設定ファイル",
+            "不正アクセス",
+            "対策",
+            "ソフトウェア",
+        ]
+        if word in question
+    ]
+
+    results = []
+    for document in documents:
+        matched = [
+            keyword for keyword in keywords
+            if keyword in document["content"]
+        ]
+        if matched:
+            results.append(document)
+
+    if not results:
+        return (
+            "Answer: 関連する情報は見つかりませんでした。\n"
+            "Sources:\n"
+            "- (none)"
+        )
+
+    answer = results[0]["content"].strip()
+    source = results[0]["source"]
+
+    excerpt = answer[:150].replace("\n", " ")
+
+    return (
+        f"Answer: {answer}\n"
+        "Sources:\n"
+        f'- {source} (excerpt: "{excerpt}")'
+    )
 
 
 def main(argv: List[str] | None = None) -> int:
