@@ -120,3 +120,68 @@ python -m day04.app --text "123と456を足した結果を教えて"
 - LangChainの基本（チェーン/Composableな実行）
 - Toolの設計（入力、出力、失敗時の扱い）
 - 許可リスト（想定外のツール実行を防ぐ）
+
+
+-----------------------------------------------------------------
+
+■LangChain関連の3つのライブラリが、現在の仮想環境にインストールされていない
+のでインストールを実施。
+
+pip install -r requirements.txt
+
+インストールに失敗。pythonのバージョンが異なるためとのことでpython3.12.10をインストール。
+
+
+
+■実行結果
+
+- 正常系：整数の123と456を渡し、579が返ることを確認
+- 異常系：文字列の"123"を渡し、StrictIntによる入力拒否を確認
+
+(.venv) PS C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza> python -m day04.app --text "123と456を足した結果を教えて"
+INFO Found credentials in shared credentials file: ~/.aws/credentials
+INFO Using Bedrock Converse API to generate response
+INFO Tool called: add(a=123, b=456)
+INFO Using Bedrock Converse API to generate response
+123と456を足した結果は **579** です！ 🎉
+(.venv) PS C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza> python -c "from day04.app import add; add.invoke({'a': '123', 'b': 456})"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza\.venv\Lib\site-packages\langchain_core\tools\base.py", line 610, in invoke
+    return self.run(tool_input, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza\.venv\Lib\site-packages\langchain_core\tools\base.py", line 895, in run
+    raise error_to_raise
+  File "C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza\.venv\Lib\site-packages\langchain_core\tools\base.py", line 857, in run
+    tool_args, tool_kwargs = self._to_args_and_kwargs(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza\.venv\Lib\site-packages\langchain_core\tools\base.py", line 772, in _to_args_and_kwargs
+    tool_input = self._parse_input(tool_input, tool_call_id)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza\.venv\Lib\site-packages\langchain_core\tools\base.py", line 676, in _parse_input
+    result = input_args.model_validate(tool_input)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza\.venv\Lib\site-packages\pydantic\main.py", line 792, in model_validate
+    return cls.__pydantic_validator__.validate_python(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pydantic_core._pydantic_core.ValidationError: 1 validation error for AddInput
+a
+  Input should be a valid integer [type=int_type, input_value='123', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/int_type
+(.venv) PS C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza> python -c "from day04.app import add; print(add.invoke({'a': 123, 'b': 456}))"
+579
+(.venv) PS C:\Users\Hiza Kazunari\Documents\GitClone\ai-agent-training-kazunari-hiza> git status                              
+On branch feature/day04-tool-calling  
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   day04/app.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+
+
+
+
+
+
